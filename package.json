@@ -1,0 +1,26 @@
+{
+  "name": "decisionvalidator",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Decision Validator checks budget claims and proposed actions against a conditional decision.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test",
+    "demo": "node demo.js",
+    "demo:showcase": "node demo-showcase.js",
+    "demo:sheets": "node demo.js sheets",
+    "test:sheets:live": "node --test live/google-sheets.js",
+    "demo:cases": "node demo-cases.js",
+    "demo:slack": "node demo-slack.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "csv-parse": "7.0.3",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  }
+}

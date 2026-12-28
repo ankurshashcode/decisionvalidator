@@ -1,0 +1,26 @@
+# How the assistant should respond to each kind of finding.
+# These are team preferences. Edit them here. The code does not need to change.
+# The result is only a recommendation. The server sends nothing. The command demo:slack can turn a
+# recommendation into a Slack message, and a person decides whether to send it.
+# One response is fixed in the code and cannot be changed here: recheck_interpretation. It means that a
+# number does not agree with the words quoted for it, or that the interpretation leaves out an amount of
+# money, so there is nothing to tell the speaker yet.
+
+# If several findings apply, the response nearest the top is recommended.
+strongestFirst:
+  - request_authorised_confirmation
+  - warn
+  - answer_question
+  - correct_discrepancy
+  - clarify
+  - remain_silent
+
+responseTo:
+  unverified: request_authorised_confirmation  # a waiver is reported but not on record
+  risk: warn                                   # money would move without cover, or could not be recovered
+  question: answer_question                    # the speaker asked something
+  incorrect: correct_discrepancy               # an amount, percentage or date is wrong
+  incomplete: correct_discrepancy              # approval sounds settled, but an open condition is left out
+  unclear: clarify                             # details are missing, unknown or contradictory
+  no_rule: remain_silent                       # the policy says nothing about this action
+  ok: remain_silent                            # nothing to raise

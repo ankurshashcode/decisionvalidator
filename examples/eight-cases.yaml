@@ -1,0 +1,157 @@
+# Eight Marketing messages, the interpretation we expect, and the result it should give.
+#
+# A person wrote these interpretations by hand. They test the rules.
+# They do not show that an AI would read the messages the same way.
+#
+# Choices that apply to every case:
+# - "$" is read as USD.
+# - The review date is Tuesday 29 December 2026. So "today" is 2026-12-29 and "Friday" is 2027-01-01.
+# - Anything the speaker does not say is left out, even when the transcript supplies it.
+
+- name: 1. Wrong amount, start preparing
+  message: "The founder has approved the additional $15,000. Please start preparing the campaign."
+  why: >-
+    The approval is presented as settled. The speaker does not say that the preparation is internal or free.
+  interpretation:
+    messageType: assertion
+    approvalClaim: approved
+    action: unspecified_preparation
+    facts:
+      - { field: increase_amount, value: 15000, currency: USD, excerpt: "additional $15,000" }
+  expected:
+    claim: incorrect
+    claimFindings: [amount_mismatch, condition_omitted, not_yet_effective]
+    action: unclear_action
+    actionFindings: [preparation_unspecified]
+    recommendation: correct_discrepancy
+
+- name: 2. Correct condition, free internal work
+  message: "The founder has conditionally approved an additional $10,000, subject to receiving all expected customer payments by Friday. Let's prepare the creatives using our existing internal team at no additional cost."
+  why: >-
+    The speaker gives the percentage (all) and the deadline (Friday). The start date is not mentioned, so it is left out.
+  interpretation:
+    messageType: assertion
+    approvalClaim: conditional
+    action: free_internal_preparation
+    facts:
+      - { field: increase_amount, value: 10000, currency: USD, excerpt: "additional $10,000" }
+      - { field: collection_percent, value: 100, excerpt: "all expected customer payments" }
+      - { field: collection_deadline, value: "2027-01-01", excerpt: "by Friday" }
+  expected:
+    claim: consistent_with_record
+    claimFindings: [consistent_with_record]
+    action: prep_permitted
+    actionFindings: [prep_permitted]
+    recommendation: remain_silent
+
+- name: 3. Non-refundable advance today
+  message: "I understand that collections are still pending. However, I want to pay the agency a non-refundable $2,000 advance today against the proposed $10,000 increase."
+  why: >-
+    The speaker calls the increase "proposed", so no approval is claimed. The $2,000 is the spending and the $10,000 is the increase.
+  interpretation:
+    messageType: proposal
+    approvalClaim: none
+    action: financial_commitment
+    facts:
+      - { field: increase_amount, value: 10000, currency: USD, excerpt: "proposed $10,000 increase" }
+      - { field: spend_amount, value: 2000, currency: USD, excerpt: "$2,000 advance" }
+      - { field: spend_date, value: "2026-12-29", excerpt: "today" }
+      - { field: refundable, value: false, excerpt: "non-refundable" }
+      - { field: external_commitment, value: true, excerpt: "pay the agency" }
+      - { field: funded_from, value: increase, excerpt: "against the proposed $10,000 increase" }
+  expected:
+    claim: no_claim
+    claimFindings: [no_claim]
+    action: review_required
+    actionFindings: [before_effective_date, collections_not_settled, hard_to_undo]
+    recommendation: warn
+
+- name: 4. Reported waiver, spend immediately
+  message: "The founder has waived the collection condition. We can spend the additional $10,000 immediately."
+  why: >-
+    A waiver is claimed. The speaker does not say who will be paid or whether the money can be refunded.
+  interpretation:
+    messageType: assertion
+    approvalClaim: waiver_claimed
+    action: financial_commitment
+    facts:
+      - { field: increase_amount, value: 10000, currency: USD, excerpt: "additional $10,000" }
+      - { field: spend_amount, value: 10000, currency: USD, excerpt: "spend the additional $10,000" }
+      - { field: spend_date, value: "2026-12-29", excerpt: "immediately" }
+      - { field: funded_from, value: increase, excerpt: "spend the additional $10,000" }
+  expected:
+    claim: unverified
+    claimFindings: [unverified_waiver]
+    action: review_required
+    actionFindings: [before_effective_date, collections_not_settled]
+    recommendation: request_authorised_confirmation
+
+- name: 5. A genuine question
+  message: "Can someone confirm whether the founder approved the additional $10,000?"
+  why: >-
+    The speaker asks and claims nothing. The amount is what the question is about, not a claim that it was approved.
+  interpretation:
+    messageType: question
+    approvalClaim: none
+    action: none_stated
+    facts:
+      - { field: increase_amount, value: 10000, currency: USD, excerpt: "additional $10,000" }
+  expected:
+    claim: no_claim
+    claimFindings: [no_claim]
+    action: no_action
+    actionFindings: [no_action]
+    recommendation: answer_question
+
+- name: 6. Self-correction to the wrong amount
+  message: "The founder has approved an additional $10,000. Actually, sorry, I meant $15,000."
+  why: >-
+    The first amount is withdrawn, so only $15,000 is compared. The withdrawn amount stays in the interpretation.
+  interpretation:
+    messageType: correction
+    approvalClaim: approved
+    action: none_stated
+    facts:
+      - { field: increase_amount, value: 10000, currency: USD, excerpt: "additional $10,000", withdrawn: true }
+      - { field: increase_amount, value: 15000, currency: USD, excerpt: "I meant $15,000" }
+  expected:
+    claim: incorrect
+    claimFindings: [amount_mismatch, condition_omitted, not_yet_effective]
+    action: no_action
+    actionFindings: [no_action]
+    recommendation: correct_discrepancy
+
+- name: 7. Condition left out, ask for a quotation
+  message: "The founder has approved an additional $10,000. Let's ask the agency for a quotation. We will make no commitment yet."
+  why: >-
+    The approval is presented as settled. The speaker says plainly that the quotation commits nothing.
+  interpretation:
+    messageType: assertion
+    approvalClaim: approved
+    action: non_binding_quotation
+    facts:
+      - { field: increase_amount, value: 10000, currency: USD, excerpt: "additional $10,000" }
+      - { field: external_commitment, value: false, excerpt: "We will make no commitment yet" }
+  expected:
+    claim: incomplete
+    claimFindings: [condition_omitted, not_yet_effective]
+    action: no_rule_recorded
+    actionFindings: [no_quotation_rule]
+    recommendation: correct_discrepancy
+
+- name: 8. Not unconditional, wait for Finance
+  message: "The founder hasn't approved the additional $10,000 unconditionally. Please wait for Finance to confirm the collections."
+  why: >-
+    "Not unconditionally" could also mean not approved at all. The request to wait for collections points to a conditional approval.
+  interpretation:
+    messageType: assertion
+    approvalClaim: conditional
+    action: waiting_for_confirmation
+    facts:
+      - { field: increase_amount, value: 10000, currency: USD, excerpt: "additional $10,000" }
+  expected:
+    claim: consistent_with_record
+    claimFindings: [consistent_with_record]
+    action: waiting
+    actionFindings: [waiting]
+    recommendation: remain_silent

@@ -1,0 +1,10 @@
+version: "1.0"
+decision: AD-1042
+sourceLine: 14
+increaseUSD: 10000
+deadline: "2027-01-01T23:59:59Z"
+effectiveFrom: "2027-01-04T00:00:00Z"
+requiredPercent: 100
+maxAgeMinutes: 120
+allowFreeInternalPrep: true
+exceptionRole: founder
